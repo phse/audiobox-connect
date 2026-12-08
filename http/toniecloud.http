@@ -1,0 +1,46 @@
+### Login - acquire access token via Keycloak/OpenID Connect
+# @name login
+POST https://login.tonies.com/auth/realms/tonies/protocol/openid-connect/token
+Content-Type: application/x-www-form-urlencoded
+
+grant_type=password&client_id=my-tonies&scope=openid&username={{username}}&password={{password}}
+
+> {%
+    client.global.set("access_token", response.body.access_token);
+%}
+
+### Households (uses the token captured above)
+GET https://api.tonie.cloud/v2/households
+Authorization: Bearer {{access_token}}
+
+### A household
+GET https://api.tonie.cloud/v2/households/{{householdId}}
+Authorization: Bearer {{access_token}}
+
+### Creative Tonies of a household (fill in householdId from the response above)
+GET https://api.tonie.cloud/v2/households/{{householdId}}/creativetonies
+Authorization: Bearer {{access_token}}
+
+### Toniebox
+GET https://api.tonie.cloud/v2/households/{{householdId}}/tonieboxes/{{tonieboxId}}
+Authorization: Bearer {{access_token}}
+
+### Content Tonie
+GET https://api.tonie.cloud/v2/households/{{householdId}}/contenttonies/{{contentTonieId}}
+Authorization: Bearer {{access_token}}
+
+### Toniebox
+GET https://api.tonie.cloud/v2/tonieboxes/{{tonieboxId}}
+Authorization: Bearer {{access_token}}
+
+### Me
+GET https://api.tonie.cloud/v2/me
+Authorization: Bearer {{access_token}}
+
+### Box item previews
+GET https://api.tonie.cloud/v2/box-item-previews
+Authorization: Bearer {{access_token}}
+
+### Playback info
+GET https://api.tonie.cloud/v2/playback-info/{{tonieboxId}}/{{contentTonieId}}?contentVersion=0
+Authorization: Bearer {{access_token}}
