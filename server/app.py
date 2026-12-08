@@ -9,10 +9,11 @@ from datetime import datetime, timezone
 from pathlib import Path
 from typing import Optional
 
-from flask import Flask, jsonify, request, send_file, send_from_directory
+from flask import Flask, Response, jsonify, request, send_file, send_from_directory
 from flask_cors import CORS
 from tinytag import TinyTag
 
+import frontend_config
 import localstorage.client
 import loudness
 import track_units
@@ -1120,9 +1121,17 @@ def cover_asset(filename):
 @app.route("/", defaults={"path": ""})
 @app.route("/<path:path>")
 def frontend(path):
-    if path and (FRONTEND_DIST / path).is_file():
+    # index.html and manifest.json go through frontend_config, which applies
+    # APP_NAME/APP_LANG/WEBMCP_PARENTS from the environment (Docker image).
+    if path == "manifest.json" and (FRONTEND_DIST / path).is_file():
+        return Response(
+            frontend_config.render_manifest(FRONTEND_DIST / path), mimetype="application/manifest+json"
+        )
+    if path and path != "index.html" and (FRONTEND_DIST / path).is_file():
         return send_from_directory(FRONTEND_DIST, path)
-    return send_from_directory(FRONTEND_DIST, "index.html")
+    response = Response(frontend_config.render_index(FRONTEND_DIST / "index.html"), mimetype="text/html")
+    response.headers["Cache-Control"] = "no-cache"
+    return response
 
 
 # Started last: a job resumed from data/upload_jobs.json may run right away and needs

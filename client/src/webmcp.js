@@ -9,8 +9,10 @@
 //       parent -> child  { webmcp: 'aufruf', id, name, argumente }
 //       child -> parent  { webmcp: 'ergebnis', id, ergebnis } | { webmcp: 'ergebnis', id, fehler }
 //
-// Only parents from ALLOWED_PARENTS may call tools: VUE_APP_WEBMCP_PARENTS at build
-// time, comma-separated (WEBMCP_PARENTS in deploy/.env).
+// Only parents from ALLOWED_PARENTS may call tools, comma-separated: the
+// <meta name="webmcp-parents"> tag, filled at build time from VUE_APP_WEBMCP_PARENTS
+// (WEBMCP_PARENTS in deploy/.env) or by the backend at runtime (WEBMCP_PARENTS of
+// the Docker container).
 
 import {
   fetchAudiobooks, fetchAudiobookDetail, fetchCreativeTonies, fetchTonieHistory, fetchNextEpisode,
@@ -20,7 +22,9 @@ import playerState, {
   playAlbum, togglePlayPause, playNext, playPrevious, stopPlayback, setVolume, playTrackAt,
 } from './store/playerStore';
 
-const ALLOWED_PARENTS = (process.env.VUE_APP_WEBMCP_PARENTS || '')
+const parentsMeta = document.querySelector('meta[name="webmcp-parents"]');
+const parentsSetting = (parentsMeta && parentsMeta.content) || process.env.VUE_APP_WEBMCP_PARENTS;
+const ALLOWED_PARENTS = (parentsSetting || '')
   .split(',')
   .map((origin) => origin.trim())
   .filter(Boolean);

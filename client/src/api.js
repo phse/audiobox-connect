@@ -4,7 +4,12 @@ import { t, lang } from './i18n';
 // Tells the backend which language to answer messages in (a CORS-safelisted header).
 axios.defaults.headers.common['Accept-Language'] = lang;
 
-const backendUrl = `${process.env.VUE_APP_BACKEND_SCHEME}://${process.env.VUE_APP_BACKEND_HOST}:${process.env.VUE_APP_BACKEND_PORT}`;
+// Absolute backend URL when VUE_APP_BACKEND_HOST is set at build time (npm run serve,
+// deploy_nas.sh); otherwise same origin, e.g. in the Docker image where Flask
+// serves the frontend itself.
+const backendUrl = process.env.VUE_APP_BACKEND_HOST
+  ? `${process.env.VUE_APP_BACKEND_SCHEME}://${process.env.VUE_APP_BACKEND_HOST}:${process.env.VUE_APP_BACKEND_PORT}`
+  : '';
 
 export function coverUrl(coverUri) {
   // coverUri already carries a `?v=<mtime>` query param from the backend

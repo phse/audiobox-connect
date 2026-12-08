@@ -25,4 +25,10 @@ class TonieCloudSession(requests.Session):
             "password": password,
         }
         response = requests.post(self.OPENID_CONNECT, data=data)
-        return response.json()["access_token"]
+        try:
+            return response.json()["access_token"]
+        except (ValueError, KeyError):
+            raise RuntimeError(
+                f"tonies login failed (HTTP {response.status_code}): check TONIE_AUDIO_MATCH_USER and "
+                "TONIE_AUDIO_MATCH_PASS"
+            ) from None

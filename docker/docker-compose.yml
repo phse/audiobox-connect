@@ -1,0 +1,29 @@
+# Example for Audiobox Connect with Docker Compose (or a Container Manager
+# "Project" on a Synology NAS). Copy next to a .env file with your tonies login:
+#   TONIE_AUDIO_MATCH_USER=you@example.com
+#   TONIE_AUDIO_MATCH_PASS=your-password
+# Then: docker compose up -d   →   http://<host>:8088
+services:
+  audiobox-connect:
+    image: phse/audiobox-connect:latest
+    container_name: audiobox-connect
+    restart: unless-stopped
+    ports:
+      - "8088:8088"
+    environment:
+      TONIE_AUDIO_MATCH_USER: ${TONIE_AUDIO_MATCH_USER}
+      TONIE_AUDIO_MATCH_PASS: ${TONIE_AUDIO_MATCH_PASS}
+      APP_NAME: "Audiobox Connect"   # e.g. "Maya's Audiobox"
+      APP_LANG: en                   # en or de
+      TZ: Europe/Berlin
+      # Daily rescan of the library (new audiobooks, covers), "off" to disable.
+      # REFRESH_AT: "04:00"
+      # Owner of the audiobook folder (on Synology: `id <user>` over SSH, or 1026/100 for
+      # the first DSM user, usually). Leave out to run as root.
+      # PUID: "1026"
+      # PGID: "100"
+    volumes:
+      # Your audiobook library, one folder per collection (see README).
+      - /volume1/music/Audiobooks:/audiobooks
+      # Covers, listened/hidden state, history, upload queue.
+      - ./data:/data

@@ -7,9 +7,12 @@ Your audiobook collection on the NAS, one tap away from your Creative Tonie.
 The web app shows all audiobooks from a folder (e.g. on a Synology NAS), sorted by series and
 with covers. Tapping an episode uploads it to one of your Creative Tonies. The app runs in the
 browser and can be installed on a phone as an app (PWA). You choose the name it shows in the
-browser and on the home screen yourself, e.g. "Maya's Audiobox" (`APP_NAME` in `deploy/.env`).
+browser and on the home screen yourself, e.g. "Maya's Audiobox" (`APP_NAME`).
 
-The user interface is available in English and German (`APP_LANG` in `deploy/.env`, default English).
+The user interface is available in English and German (`APP_LANG`, default English).
+
+Runs as a **Docker image** on any NAS, server or computer, or directly on a **Synology NAS**
+without Docker, see [Installation](#installation).
 
 <p>
   <img src="docs/screenshots/en/01-library.png" width="240" alt="Library with series">
@@ -35,7 +38,8 @@ The user interface is available in English and German (`APP_LANG` in `deploy/.en
 - **My Tonies & boxes:** view and rename Creative Tonies, Tonieboxes and households; delete
   and reorder the chapters of a Tonie.
   <br><img src="docs/screenshots/en/05-my-tonies.png" width="240" alt="My Tonies and boxes">
-- **Cover search:** a script fetches missing covers from Audible, Apple Music or YouTube.
+- **Cover search:** missing covers are fetched from Audible, Apple Music or YouTube, new
+  audiobooks are picked up every night – nothing to start by hand.
 - **For tinkerers:** a "next episode onto this Tonie" endpoint
   (`POST /creativetonies/<id>/next-episode`) for automations, WebMCP tools for AI agents
   (`client/src/webmcp.js`).
@@ -99,7 +103,8 @@ Create one e.g. with `touch "Hörspiele/Hörbücher für Erwachsene/.notonie"`. 
 files (⌘⇧. shows them); DSM File Station can upload them. Folders starting with `@`
 (Synology's `@eaDir`) are always skipped.
 
-The app only picks up new folders after the backend restarts (`./deploy/restart_backend.sh`).
+New folders show up after the nightly refresh or a restart of the backend (Docker: restart the
+container; NAS install: `./deploy/restart_backend.sh`).
 
 ## Settings: the `.env` files
 
@@ -108,17 +113,24 @@ Credentials and everything specific to your setup live in `.env` files. They are
 
 | File | Where | Purpose | Template |
 |---|---|---|---|
+| `.env` next to `docker-compose.yml` | Docker host | tonies.com login for the container (or set it in the Compose file) | [`docker/README.md`](docker/README.md#docker-compose-linux-mac-windows) |
 | `deploy/.env` | your computer | Deploy target: NAS access (SSH), paths, host name, name and language of the app | [`deploy/deploy.env.sample`](deploy/deploy.env.sample) |
 | `<REMOTE_ROOT>/.env` | on the NAS | Backend: tonies.com login, port, optional YouTube key and loudness | [`deploy/nas/env.sample`](deploy/nas/env.sample) |
 | `.env` | your computer | Backend for local development (as above) | [`.env.sample`](.env.sample) |
 | `client/.env.development` | in the repo | Frontend for local development: where the backend runs (nothing secret) | – |
 | `http/http-client.private.env.json` | your computer | Login for the API examples in `http/toniecloud.http` (IntelliJ HTTP Client) | [`http/http-client.env.json`](http/http-client.env.json) |
 
-## Running on a Synology NAS
+## Installation
 
-Runs on **DSM 7.4** (tested with DSM 7.4.1 on a DS916+, previously DSM 7.2). The guide for
-setup, deployment, certificates (including your own local certificates) and Task Scheduler is
-in **[deploy/README.md](deploy/README.md)**.
+**Docker (recommended):** the image `phse/audiobox-connect` (amd64 and arm64) runs on a
+Synology NAS with Container Manager, other NAS systems, Linux servers, a Raspberry Pi, Mac and
+Windows. Guide with Compose file and Container Manager steps:
+**[docker/README.md](docker/README.md)**.
+
+**Synology NAS without Docker:** for models without Container Manager, or if you'd rather
+deploy from source. Runs on **DSM 7.4** (tested with DSM 7.4.1 on a DS916+, previously
+DSM 7.2). The guide for setup, deployment, certificates (including your own local
+certificates) and Task Scheduler is in **[deploy/README.md](deploy/README.md)**.
 
 ## Local development
 
@@ -153,6 +165,8 @@ Node versions. Tests: `npm test` in the `client` folder.
   upload queue (`upload_jobs.py`), loudness (`loudness.py`), part detection
   (`track_units.py`). Also serves the built frontend.
 - `client/` – Vue 2 frontend (PWA).
+- `Dockerfile`, `docker/` – Docker image (entrypoint, Compose example, guide); built and
+  pushed to Docker Hub by `.github/workflows/docker.yml` for every version tag.
 - `deploy/` – deployment to the NAS and the scripts that run there (`deploy/nas/`).
 - `scripts/` – helper scripts: measure the loudness of a collection, list the albums of an
   Apple Music artist.

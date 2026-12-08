@@ -1,0 +1,24 @@
+# Only what the Dockerfile copies: client/ and server/ sources, docker/entrypoint.sh.
+**/.env
+**/.env.*
+.git
+.github
+.idea
+.claude
+**/node_modules
+**/__pycache__
+**/*.pyc
+**/.venv
+client/dist
+client/public/assets/covers
+server/assets
+server/data
+server/client_dist
+albumart
+docs
+deploy
+http
+scripts
+*.pem
+*.key
+*.crt

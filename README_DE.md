@@ -8,9 +8,12 @@ Die Web-App zeigt alle Hörspiele aus einem Ordner (z. B. auf einer Synology-NAS
 sortiert mit Cover an. Ein Tippen auf eine Folge lädt sie auf einen deiner Kreativ-Tonies hoch.
 Die App läuft im Browser und lässt sich auf dem Handy als App installieren (PWA). Den Namen,
 den sie im Browser und auf dem Home-Bildschirm trägt, vergibst du selbst, z. B. „Maya's Audiobox“
-(`APP_NAME` in `deploy/.env`).
+(`APP_NAME`).
 
-Die Oberfläche gibt es auf Deutsch und Englisch (`APP_LANG=de` in `deploy/.env`, Standard ist Englisch).
+Die Oberfläche gibt es auf Deutsch und Englisch (`APP_LANG=de`, Standard ist Englisch).
+
+Läuft als **Docker-Image** auf jeder NAS, jedem Server oder Rechner, oder direkt auf einer
+**Synology-NAS** ohne Docker, siehe [Installation](#installation).
 
 <p>
   <img src="docs/screenshots/de/01-bibliothek.png" width="240" alt="Bibliothek mit Serien">
@@ -36,7 +39,8 @@ Die Oberfläche gibt es auf Deutsch und Englisch (`APP_LANG=de` in `deploy/.env`
 - **Meine Tonies & Boxen:** Kreativ-Tonies, Tonieboxen und Haushalte ansehen und umbenennen,
   Kapitel eines Tonies löschen und umsortieren.
   <br><img src="docs/screenshots/de/05-meine-tonies.png" width="240" alt="Meine Tonies und Boxen">
-- **Cover suchen:** fehlende Cover holt ein Skript von Audible, Apple Music oder YouTube.
+- **Cover suchen:** fehlende Cover kommen von Audible, Apple Music oder YouTube, neue Hörspiele
+  werden jede Nacht erkannt – nichts muss von Hand angestoßen werden.
 - **Für Bastler:** Endpunkt „nächste Folge auf diesen Tonie“ (`POST /creativetonies/<id>/next-episode`)
   für Automationen, WebMCP-Werkzeuge für KI-Agenten (`client/src/webmcp.js`).
 
@@ -97,7 +101,8 @@ Anlegen z. B. per `touch "Hörspiele/Hörbücher für Erwachsene/.notonie"`. Im 
 Punkt-Dateien versteckt (⌘⇧. blendet sie ein); über die DSM File Station lassen sie sich
 hochladen. Ordner, die mit `@` beginnen (Synologys `@eaDir`), werden immer übersprungen.
 
-Neue Ordner erkennt die App erst nach einem Neustart des Backends (`./deploy/restart_backend.sh`).
+Neue Ordner erscheinen nach der nächtlichen Aktualisierung oder einem Neustart des Backends
+(Docker: Container neu starten; NAS-Installation: `./deploy/restart_backend.sh`).
 
 ## Einstellungen: die `.env`-Dateien
 
@@ -106,17 +111,24 @@ Zugangsdaten und alles, was zu deiner Umgebung gehört, stehen in `.env`-Dateien
 
 | Datei | Wo | Wofür | Vorlage |
 |---|---|---|---|
+| `.env` neben `docker-compose.yml` | Docker-Rechner | tonies.de-Login für den Container (oder direkt in der Compose-Datei) | [`docker/README_DE.md`](docker/README_DE.md#docker-compose-linux-mac-windows) |
 | `deploy/.env` | dein Rechner | Deploy-Ziel: NAS-Zugang (SSH), Pfade, Hostname, Name und Sprache der App | [`deploy/deploy.env.sample`](deploy/deploy.env.sample) |
 | `<REMOTE_ROOT>/.env` | auf der NAS | Backend: tonies.de-Login, Port, optional YouTube-Schlüssel und Lautheit | [`deploy/nas/env.sample`](deploy/nas/env.sample) |
 | `.env` | dein Rechner | Backend beim lokalen Entwickeln (wie oben) | [`.env.sample`](.env.sample) |
 | `client/.env.development` | im Repo | Frontend beim lokalen Entwickeln: wo das Backend läuft (nichts Geheimes) | – |
 | `http/http-client.private.env.json` | dein Rechner | Login für die API-Beispiele in `http/toniecloud.http` (IntelliJ HTTP Client) | [`http/http-client.env.json`](http/http-client.env.json) |
 
-## Betrieb auf einer Synology-NAS
+## Installation
 
-Läuft auf **DSM 7.4** (getestet mit DSM 7.4.1 auf einer DS916+, vorher DSM 7.2). Die Anleitung
-für Einrichtung, Deploy, Zertifikat (auch eigene lokale Zertifikate) und Aufgabenplaner steht in
-**[deploy/README_DE.md](deploy/README_DE.md)**.
+**Docker (empfohlen):** das Image `phse/audiobox-connect` (amd64 und arm64) läuft auf einer
+Synology-NAS mit Container Manager, anderen NAS-Systemen, Linux-Servern, einem Raspberry Pi,
+Mac und Windows. Anleitung mit Compose-Datei und Schritten für Container Manager:
+**[docker/README_DE.md](docker/README_DE.md)**.
+
+**Synology-NAS ohne Docker:** für Modelle ohne Container Manager, oder wenn du lieber aus dem
+Quellcode deployst. Läuft auf **DSM 7.4** (getestet mit DSM 7.4.1 auf einer DS916+, vorher
+DSM 7.2). Die Anleitung für Einrichtung, Deploy, Zertifikat (auch eigene lokale Zertifikate)
+und Aufgabenplaner steht in **[deploy/README_DE.md](deploy/README_DE.md)**.
 
 ## Lokal entwickeln
 
@@ -151,6 +163,8 @@ Node-Versionen. Tests: `npm test` im Ordner `client`.
   (`toniecloud/`), Upload-Warteschlange (`upload_jobs.py`), Lautheit (`loudness.py`),
   Teile-Erkennung (`track_units.py`). Liefert auch das gebaute Frontend aus.
 - `client/` – Vue-2-Frontend (PWA).
+- `Dockerfile`, `docker/` – Docker-Image (Startskript, Compose-Beispiel, Anleitung); bei jedem
+  Versions-Tag von `.github/workflows/docker.yml` gebaut und zu Docker Hub geschoben.
 - `deploy/` – Deploy auf die NAS und Skripte, die dort laufen (`deploy/nas/`).
 - `scripts/` – Hilfsskripte: Lautheit einer Sammlung messen, Alben eines Apple-Music-Künstlers
   auflisten.

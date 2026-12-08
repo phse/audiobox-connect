@@ -1,10 +1,14 @@
-// Minimal i18n: the language is fixed at build time (APP_LANG in deploy/.env →
-// VUE_APP_LANG, normalized in vue.config.js to 'en' or 'de').
+// Minimal i18n: the language comes from <html lang>, which the build sets from
+// APP_LANG in deploy/.env (→ VUE_APP_LANG, normalized in vue.config.js) and the
+// backend may override at runtime (APP_LANG of the Docker container).
 import Vue from 'vue';
 import messages from './messages';
 
 const SUPPORTED = ['en', 'de'];
-const requested = (process.env.VUE_APP_LANG || '').trim().toLowerCase();
+const requested = (
+  (typeof document !== 'undefined' && document.documentElement.lang)
+  || process.env.VUE_APP_LANG || ''
+).trim().toLowerCase();
 
 export const lang = SUPPORTED.includes(requested) ? requested : 'en';
 export const locale = lang === 'de' ? 'de-DE' : 'en-GB';
